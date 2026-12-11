@@ -123,9 +123,9 @@ class SlotController extends Controller
             $endDate = $end->format('Y-m-d');
         }
 
-        $employeeId = $request->getParam('employeeId') ?: $request->getParam('entryId');
-        $locationId = $request->getParam('locationId');
-        $serviceId = $request->getParam('serviceId');
+        $employeeId = $this->normalizeId($request->getParam('employeeId') ?: $request->getParam('entryId'));
+        $locationId = $this->normalizeId($request->getParam('locationId'));
+        $serviceId = $this->normalizeId($request->getParam('serviceId'));
         $quantity = $this->normalizeQuantity((int)($request->getParam('quantity') ?? 1));
 
         $blackoutService = Slots::getInstance()->getBlackoutDate();
@@ -178,7 +178,10 @@ class SlotController extends Controller
         $request = Craft::$app->request;
         $date = $request->getRequiredBodyParam('date');
         $startTime = $request->getRequiredBodyParam('startTime');
-        $serviceId = $request->getRequiredBodyParam('serviceId');
+        $serviceId = $this->normalizeId($request->getRequiredBodyParam('serviceId'));
+        if ($serviceId === null) {
+            return $this->jsonError(Craft::t('slots', 'errors.serviceNotFound'));
+        }
 
         if (!$this->validateDate($date)) {
             return $this->jsonError(Craft::t('slots', 'booking.invalidDate'));
@@ -204,8 +207,8 @@ class SlotController extends Controller
         }
 
         $durationMinutes = Slots::getInstance()->getSettings()->softLockDurationMinutes ?? 5;
-        $employeeId = $request->getBodyParam('employeeId');
-        $locationId = $request->getBodyParam('locationId');
+        $employeeId = $this->normalizeId($request->getBodyParam('employeeId'));
+        $locationId = $this->normalizeId($request->getBodyParam('locationId'));
 
         $quantity = max(1, (int)($request->getBodyParam('quantity') ?? 1));
         $capacity = $request->getBodyParam('capacity');
