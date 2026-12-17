@@ -12,7 +12,9 @@ use anvildev\slots\Slots;
 use anvildev\slots\traits\HasCancellationPolicy;
 use anvildev\slots\traits\HasFormattedDateTime;
 use anvildev\slots\traits\HasReservationComputations;
+use anvildev\slots\traits\SafeYiiElementHooks;
 use anvildev\slots\traits\ValidatesTimeRange;
+use anvildev\slots\validators\LegacyElementRules;
 use Craft;
 use craft\base\Element;
 use craft\elements\actions\Delete;
@@ -20,9 +22,12 @@ use craft\elements\User;
 use craft\enums\Color;
 use craft\helpers\Html;
 use craft\helpers\UrlHelper;
+use CraftCms\RulesetValidation\Attributes\Ruleset;
 
+#[Ruleset(LegacyElementRules::class)]
 class Reservation extends Element implements ReservationInterface
 {
+    use SafeYiiElementHooks;
     use HasCancellationPolicy;
     use HasFormattedDateTime;
     use HasReservationComputations;
@@ -411,7 +416,7 @@ class Reservation extends Element implements ReservationInterface
 
     protected function defineRules(): array
     {
-        return array_merge(parent::defineRules(), [
+        return array_merge($this->safeParentDefineRules(), [
             [['userName', 'userEmail', 'bookingDate'], 'required'],
             [['startTime', 'endTime'], 'required'],
             [['userEmail'], 'email'],
@@ -566,7 +571,7 @@ class Reservation extends Element implements ReservationInterface
 
     public function beforeValidate(): bool
     {
-        if (!parent::beforeValidate()) {
+        if (!$this->safeParentBeforeValidate()) {
             return false;
         }
         $this->validateTimeRange();

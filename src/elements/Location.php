@@ -6,14 +6,19 @@ use anvildev\slots\elements\db\LocationQuery;
 use anvildev\slots\records\LocationRecord;
 use anvildev\slots\traits\HasElementPermissions;
 use anvildev\slots\traits\HasEnabledStatus;
+use anvildev\slots\traits\SafeYiiElementHooks;
+use anvildev\slots\validators\LegacyElementRules;
 use Craft;
 use craft\base\Element;
 use craft\elements\actions\Delete;
 use craft\elements\actions\SetStatus;
 use craft\elements\User;
+use CraftCms\RulesetValidation\Attributes\Ruleset;
 
+#[Ruleset(LegacyElementRules::class)]
 class Location extends Element
 {
+    use SafeYiiElementHooks;
     use HasEnabledStatus;
     use HasElementPermissions;
 
@@ -108,7 +113,7 @@ class Location extends Element
 
     protected function defineRules(): array
     {
-        return array_merge(parent::defineRules(), [
+        return array_merge($this->safeParentDefineRules(), [
             [['timezone', 'addressLine1', 'addressLine2', 'locality', 'administrativeArea', 'postalCode', 'countryCode'], 'string'],
             [['timezone'], 'string', 'max' => 50],
             [['postalCode'], 'string', 'max' => 20],

@@ -7,15 +7,20 @@ use anvildev\slots\elements\traits\HasWeeklySchedule;
 use anvildev\slots\records\ScheduleRecord;
 use anvildev\slots\traits\HasElementPermissions;
 use anvildev\slots\traits\HasEnabledStatus;
+use anvildev\slots\traits\SafeYiiElementHooks;
+use anvildev\slots\validators\LegacyElementRules;
 use Craft;
 use craft\base\Element;
 use craft\elements\actions\Delete;
 use craft\elements\actions\SetStatus;
 use craft\elements\User;
 use craft\helpers\Html;
+use CraftCms\RulesetValidation\Attributes\Ruleset;
 
+#[Ruleset(LegacyElementRules::class)]
 class Schedule extends Element
 {
+    use SafeYiiElementHooks;
     use HasEnabledStatus;
     use HasElementPermissions;
     use HasWeeklySchedule;
@@ -109,7 +114,7 @@ class Schedule extends Element
 
     protected function defineRules(): array
     {
-        return array_merge(parent::defineRules(), [
+        return array_merge($this->safeParentDefineRules(), [
             [['startDate', 'endDate'], 'date', 'format' => 'php:Y-m-d', 'skipOnEmpty' => true],
             [['workingHours'], 'safe'],
         ]);

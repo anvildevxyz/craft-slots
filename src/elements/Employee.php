@@ -6,6 +6,8 @@ use anvildev\slots\elements\db\EmployeeQuery;
 use anvildev\slots\elements\traits\HasWeeklySchedule;
 use anvildev\slots\records\EmployeeRecord;
 use anvildev\slots\traits\HasEnabledStatus;
+use anvildev\slots\traits\SafeYiiElementHooks;
+use anvildev\slots\validators\LegacyElementRules;
 use Craft;
 use craft\base\Element;
 use craft\elements\actions\Delete;
@@ -13,9 +15,12 @@ use craft\elements\actions\SetStatus;
 use craft\elements\db\EagerLoadPlan;
 use craft\elements\User;
 use craft\helpers\Html;
+use CraftCms\RulesetValidation\Attributes\Ruleset;
 
+#[Ruleset(LegacyElementRules::class)]
 class Employee extends Element
 {
+    use SafeYiiElementHooks;
     use HasEnabledStatus;
     use HasWeeklySchedule;
 
@@ -151,7 +156,7 @@ class Employee extends Element
 
     protected function defineRules(): array
     {
-        return array_merge(parent::defineRules(), [
+        return array_merge($this->safeParentDefineRules(), [
             [['userId', 'locationId'], 'integer'],
             [['email'], 'email', 'skipOnEmpty' => true],
             [['email'], 'string', 'max' => 255],

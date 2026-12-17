@@ -5,15 +5,20 @@ namespace anvildev\slots\elements;
 use anvildev\slots\elements\db\BlackoutDateQuery;
 use anvildev\slots\records\BlackoutDateRecord;
 use anvildev\slots\traits\HasElementPermissions;
+use anvildev\slots\traits\SafeYiiElementHooks;
+use anvildev\slots\validators\LegacyElementRules;
 use Craft;
 use craft\base\Element;
 use craft\elements\actions\Delete;
 use craft\elements\db\EagerLoadPlan;
 use craft\elements\User;
 use craft\helpers\Html;
+use CraftCms\RulesetValidation\Attributes\Ruleset;
 
+#[Ruleset(LegacyElementRules::class)]
 class BlackoutDate extends Element
 {
+    use SafeYiiElementHooks;
     use HasElementPermissions;
 
     public string $startDate = '';
@@ -180,7 +185,7 @@ class BlackoutDate extends Element
 
     protected function defineRules(): array
     {
-        return array_merge(parent::defineRules(), [
+        return array_merge($this->safeParentDefineRules(), [
             [['startDate', 'endDate'], 'required'],
             [['startDate', 'endDate'], 'date', 'format' => 'php:Y-m-d'],
             [['endDate'], 'validateEndDateAfterStart'],
