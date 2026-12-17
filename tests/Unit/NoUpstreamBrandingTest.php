@@ -3,6 +3,7 @@
 namespace anvildev\slots\tests\Unit;
 
 use anvildev\slots\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Guards the fork boundary: nothing shipped may still say "Booked".
@@ -81,9 +82,7 @@ class NoUpstreamBrandingTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider brandPatternProvider
-     */
+    #[DataProvider('brandPatternProvider')]
     public function testNoShippedFileCarriesUpstreamBranding(string $pattern, string $why): void
     {
         $offenders = [];

@@ -4,6 +4,7 @@ namespace anvildev\slots\tests\Unit\Contracts;
 
 use anvildev\slots\contracts\ReservationQueryInterface;
 use anvildev\slots\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * ReservationQueryInterface Test
@@ -17,9 +18,7 @@ class ReservationQueryInterfaceTest extends TestCase
         $this->assertTrue(interface_exists(ReservationQueryInterface::class));
     }
 
-    /**
-     * @dataProvider requiredMethodsProvider
-     */
+    #[DataProvider('requiredMethodsProvider')]
     public function testInterfaceDefinesMethod(string $method): void
     {
         $ref = new \ReflectionClass(ReservationQueryInterface::class);
@@ -48,16 +47,8 @@ class ReservationQueryInterfaceTest extends TestCase
             ['withService'],
             ['withLocation'],
             ['withRelations'],
-            ['orderBy'],
-            ['limit'],
-            ['offset'],
-            ['one'],
-            ['all'],
-            ['count'],
-            ['exists'],
-            ['ids'],
-            ['where'],
-            ['andWhere'],
+            // The query-builder methods (orderBy, limit, all, where, ...) are
+            // deliberately not declared: see the note in ReservationQueryInterface.
         ];
     }
 }

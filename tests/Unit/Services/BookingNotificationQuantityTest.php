@@ -6,6 +6,7 @@ use anvildev\slots\queue\jobs\SendBookingEmailJob;
 use anvildev\slots\services\BookingNotificationService;
 use anvildev\slots\services\EmailRenderService;
 use anvildev\slots\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
 /**
@@ -104,9 +105,7 @@ class BookingNotificationQuantityTest extends TestCase
         $this->assertSame(0.0, $params[4]->getDefaultValue());
     }
 
-    /**
-     * @dataProvider translationFileProvider
-     */
+    #[DataProvider('translationFileProvider')]
     public function testTranslationFilesContainQuantityChangedKeys(string $locale): void
     {
         $file = dirname(__DIR__, 2) . "/../src/translations/{$locale}/slots.php";
@@ -120,9 +119,7 @@ class BookingNotificationQuantityTest extends TestCase
         $this->assertNotEmpty($translations['emails.quantityChanged.preheader']);
     }
 
-    /**
-     * @dataProvider translationFileProvider
-     */
+    #[DataProvider('translationFileProvider')]
     public function testTranslationBodyContainsPlaceholders(string $locale): void
     {
         $file = dirname(__DIR__, 2) . "/../src/translations/{$locale}/slots.php";

@@ -7,6 +7,7 @@ use anvildev\slots\contracts\ReservationQueryInterface;
 use anvildev\slots\elements\db\ReservationQuery;
 use anvildev\slots\elements\Reservation;
 use anvildev\slots\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Reservation Interface Contract Test
@@ -49,9 +50,7 @@ class ReservationInterfaceContractTest extends TestCase
         );
     }
 
-    /**
-     * @dataProvider reservationQueryInterfaceMethodsProvider
-     */
+    #[DataProvider('reservationQueryInterfaceMethodsProvider')]
     public function testReservationQueryHasAllInterfaceMethods(string $methodName): void
     {
         $this->assertTrue(
@@ -101,7 +100,8 @@ class ReservationInterfaceContractTest extends TestCase
 
             // Raw Query
             ['where'],
-            ['andWhere'],
+            // andWhere() is not a declared method on Craft 6's ElementQuery,
+            // which forwards it through __call(): see testReservationQueryAcceptsAndWhere().
         ];
     }
 
@@ -120,6 +120,13 @@ class ReservationInterfaceContractTest extends TestCase
         $this->requiresCraft();
         $query = new ReservationQuery();
         $this->assertInstanceOf(ReservationQueryInterface::class, $query);
+    }
+
+    public function testReservationQueryAcceptsAndWhere(): void
+    {
+        $this->requiresCraft();
+        $query = new ReservationQuery();
+        $this->assertSame($query, $query->andWhere(['slots_reservations.id' => 1]));
     }
 
     // =========================================================================

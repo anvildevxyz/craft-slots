@@ -4,6 +4,7 @@ namespace anvildev\slots\tests\Unit\Elements;
 
 use anvildev\slots\records\ReservationRecord;
 use anvildev\slots\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Deleting a booking must not destroy it.
@@ -85,9 +86,8 @@ class ReservationDeleteLifecycleTest extends TestCase
      * key. "15:00" arrives from the booking form and "15:00:00" comes back out
      * of the TIME column, so an unnormalised key let a restored booking and a
      * new one occupy the same slot without the index noticing.
-     *
-     * @dataProvider timeFormatProvider
      */
+    #[DataProvider('timeFormatProvider')]
     public function testTheSlotKeyIsTheSameWhicheverTimeFormatArrives(string $startTime): void
     {
         $this->assertSame(

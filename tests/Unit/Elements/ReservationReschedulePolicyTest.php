@@ -5,6 +5,7 @@ namespace anvildev\slots\tests\Unit\Elements;
 use anvildev\slots\elements\Reservation;
 use anvildev\slots\records\ReservationRecord;
 use anvildev\slots\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Rescheduling must never be permitted where cancelling is not.
@@ -86,9 +87,8 @@ class ReservationReschedulePolicyTest extends TestCase
     /**
      * The two answers are the same by construction. Asserting it across a spread
      * of dates is what stops the two drifting apart later.
-     *
-     * @dataProvider bookingDateProvider
      */
+    #[DataProvider('bookingDateProvider')]
     public function testRescheduleNeverGrantsMoreThanCancel(int $daysOut, string $status): void
     {
         $reservation = $this->makeReservation([

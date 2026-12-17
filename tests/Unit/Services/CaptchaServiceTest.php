@@ -2,12 +2,14 @@
 
 namespace anvildev\slots\tests\Unit\Services;
 
-use anvildev\slots\Slots;
 use anvildev\slots\models\Settings;
 use anvildev\slots\services\CaptchaService;
+use anvildev\slots\Slots;
 use anvildev\slots\tests\Support\TestCase;
 use Mockery;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * CaptchaService Test
@@ -57,10 +59,8 @@ class CaptchaServiceTest extends TestCase
     // verify() - Empty token (after enableCaptcha check)
     // =========================================================================
 
-    /**
-     * @runInSeparateProcess
-     * @preserveGlobalState disabled
-     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function testVerifyReturnsFalseForEmptyToken(): void
     {
         $settings = $this->makeSettings(['enableCaptcha' => true]);
@@ -72,10 +72,8 @@ class CaptchaServiceTest extends TestCase
         $this->assertFalse($service->verify(''));
     }
 
-    /**
-     * @runInSeparateProcess
-     * @preserveGlobalState disabled
-     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function testVerifyReturnsTrueWhenCaptchaDisabled(): void
     {
         $settings = $this->makeSettings(['enableCaptcha' => false]);

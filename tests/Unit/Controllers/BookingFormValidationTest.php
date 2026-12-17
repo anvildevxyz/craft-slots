@@ -4,6 +4,7 @@ namespace anvildev\slots\tests\Unit\Controllers;
 
 use anvildev\slots\models\forms\BookingForm;
 use anvildev\slots\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class BookingFormValidationTest extends TestCase
 {
@@ -42,9 +43,7 @@ class BookingFormValidationTest extends TestCase
         $this->assertArrayHasKey('serviceId', $errors);
     }
 
-    /**
-     * @dataProvider invalidEmailProvider
-     */
+    #[DataProvider('invalidEmailProvider')]
     public function testInvalidEmailFormat(string $email): void
     {
         $form = $this->validServiceForm(['userEmail' => $email]);
@@ -68,9 +67,7 @@ class BookingFormValidationTest extends TestCase
         $this->assertNotEmpty($form->getErrors('bookingDate'));
     }
 
-    /**
-     * @dataProvider invalidTimeProvider
-     */
+    #[DataProvider('invalidTimeProvider')]
     public function testInvalidTimeFormat(string $time): void
     {
         $form = $this->validServiceForm(['startTime' => $time]);
