@@ -174,19 +174,35 @@ class CapacityService extends Component
             ->bookingDate($date)
             ->status(self::SEAT_HOLDING_STATUSES);
 
-        $employeeId !== null ? $query->employeeId($employeeId) : $query->andWhere(['employeeId' => null]);
+        if ($employeeId !== null) {
+            $query->employeeId($employeeId);
+        } elseif (method_exists($query, 'whereNull')) {
+            // Craft 6: Yii ['col' => null] through ElementQuery becomes "?IS? ?NULL?"
+            $query->whereNull('slots_reservations.employeeId');
+        } else {
+            $query->andWhere(['slots_reservations.employeeId' => null]);
+        }
         if ($serviceId !== null) {
             $query->serviceId($serviceId);
         }
         if ($excludeReservationId !== null) {
-            $query->andWhere(['!=', 'slots_reservations.id', $excludeReservationId]);
+            if (method_exists($query, 'where')) {
+                $query->where('slots_reservations.id', '!=', $excludeReservationId);
+            } else {
+                $query->andWhere(['!=', 'slots_reservations.id', $excludeReservationId]);
+            }
         }
 
         // Overlap condition: booking.startTime < endTime AND booking.endTime > startTime
         $normalizedStart = substr($startTime, 0, 5);
         $normalizedEnd = substr($endTime, 0, 5);
-        $query->andWhere(['<', 'slots_reservations.startTime', $normalizedEnd]);
-        $query->andWhere(['>', 'slots_reservations.endTime', $normalizedStart]);
+        if (method_exists($query, 'where') && class_exists(\CraftCms\Cms\Element\Queries\ElementQuery::class)) {
+            $query->where('slots_reservations.startTime', '<', $normalizedEnd);
+            $query->where('slots_reservations.endTime', '>', $normalizedStart);
+        } else {
+            $query->andWhere(['<', 'slots_reservations.startTime', $normalizedEnd]);
+            $query->andWhere(['>', 'slots_reservations.endTime', $normalizedStart]);
+        }
 
         /** @var \yii\db\ActiveQuery $query */
         return (int) $query->sum('[[slots_reservations.quantity]]');
@@ -272,7 +288,11 @@ class CapacityService extends Component
             $reservationQuery->serviceId($serviceId);
         }
         if ($excludeReservationId !== null) {
-            $reservationQuery->andWhere(['!=', 'slots_reservations.id', $excludeReservationId]);
+            if (method_exists($reservationQuery, 'where') && class_exists(\CraftCms\Cms\Element\Queries\ElementQuery::class)) {
+                $reservationQuery->where('slots_reservations.id', '!=', $excludeReservationId);
+            } else {
+                $reservationQuery->andWhere(['!=', 'slots_reservations.id', $excludeReservationId]);
+            }
         }
         $reservations = $reservationQuery->all();
 

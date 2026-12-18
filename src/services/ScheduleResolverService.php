@@ -36,11 +36,7 @@ class ScheduleResolverService extends Component
             $query->serviceId($serviceId);
         }
         if ($locationId !== null) {
-            $query->andWhere([
-                'or',
-                ['slots_employees.locationId' => $locationId],
-                ['slots_employees.locationId' => null],
-            ]);
+            $query->matchingLocation($locationId);
         }
 
         $employees = $query->all();

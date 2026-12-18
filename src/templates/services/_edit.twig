@@ -245,7 +245,7 @@
         errors: service.getErrors('cancellationPolicyHours'),
         size: 10,
         unit: 'labels.hoursUnit'|t('slots'),
-        placeholder: settings.cancellationPolicyHours ?? 24
+        placeholder: (settings.cancellationPolicyHours ?? 24)|string
     }) }}
 	</div>
 

@@ -92,9 +92,16 @@ interface ReservationInterface
     public function save(bool $runValidation = true): bool;
     public function delete(): bool;
 
-    // Signatures match Yii Model for Element compatibility (no return types)
-    public function validate($attributeNames = null, $clearErrors = true);
-    public function getErrors($attribute = null);
-    public function hasErrors($attribute = null);
-    public function addError($attribute, $error = '');
+    // validate()/getErrors()/hasErrors()/addError() are deliberately not
+    // declared here. They used to be, matching Yii Model's untyped
+    // signature for Element compatibility — but Craft 6's real
+    // validate() signature (CraftCms\Cms\Validation\Concerns\Validates)
+    // is now typed and takes a third $throw parameter, and an interface
+    // can't declare a signature incompatible with what implementing
+    // classes actually inherit: "Declaration ... must be compatible" is
+    // a fatal at class-load time on Craft 6, not a runtime error, so
+    // there's no way to keep a Craft-5-only declaration here. Every
+    // implementing class (Reservation, an Element subclass) still has
+    // all four methods from its own base class on both platforms — this
+    // interface just stops redeclaring them.
 }

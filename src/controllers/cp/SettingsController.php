@@ -35,7 +35,41 @@ class SettingsController extends Controller
 
     public function actionNotifications(): Response
     {
-        return $this->renderSettingsTemplate('slots/settings/notifications', 'notifications');
+        // Build language options in PHP — Twig's locale.displayName / getDisplayName()
+        // hits craft\i18n\Locale::__call → Craft 6 Locale::displayName(), which does
+        // not exist (native method is getDisplayName()).
+        $primaryLanguage = Craft::$app->getSites()->getPrimarySite()->language;
+        $languageOptions = [[
+            'label' => Craft::t('slots', 'settings.notifications.ownerLanguageDefault', [
+                'language' => $primaryLanguage,
+            ]),
+            'value' => '',
+        ]];
+        $seen = [];
+        foreach (Craft::$app->getSites()->getAllSites() as $site) {
+            if (isset($seen[$site->language])) {
+                continue;
+            }
+            $seen[$site->language] = true;
+            // Craft 5's craft\i18n\Locale has getDisplayName(). Craft 6's adapter
+            // Locale does not — __call would forward to displayName(), which is gone.
+            if (class_exists(\CraftCms\Cms\Translation\Locale::class)) {
+                $name = (new \CraftCms\Cms\Translation\Locale(id: $site->language))->getDisplayName();
+            } else {
+                $name = Craft::$app->getI18n()->getLocaleById($site->language)->getDisplayName();
+            }
+            $languageOptions[] = [
+                'label' => $name . ' (' . $site->language . ')',
+                'value' => $site->language,
+            ];
+        }
+
+        return $this->renderTemplate('slots/settings/notifications', [
+            'selectedSubnavItem' => 'settings',
+            'selectedSettingsSubnavItem' => 'notifications',
+            'settings' => Settings::loadSettings(),
+            'languageOptions' => $languageOptions,
+        ]);
     }
 
     public function actionPayments(): Response

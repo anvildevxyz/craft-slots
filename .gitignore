@@ -10,6 +10,7 @@
 
 # Testing artifacts
 .phpunit.result.cache
+.phpunit.cache/
 /tests/_output/*
 /tests/_support/_generated/*
 /tests/_craft/storage/*

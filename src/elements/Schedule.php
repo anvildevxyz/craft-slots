@@ -7,20 +7,31 @@ use anvildev\slots\elements\traits\HasWeeklySchedule;
 use anvildev\slots\records\ScheduleRecord;
 use anvildev\slots\traits\HasElementPermissions;
 use anvildev\slots\traits\HasEnabledStatus;
+use anvildev\slots\traits\SafeYiiElementHooks;
+use anvildev\slots\validators\LegacyElementRules;
 use Craft;
 use craft\base\Element;
 use craft\elements\actions\Delete;
 use craft\elements\actions\SetStatus;
 use craft\elements\User;
 use craft\helpers\Html;
+use CraftCms\RulesetValidation\Attributes\Ruleset;
 
+#[Ruleset(LegacyElementRules::class)]
 class Schedule extends Element
 {
+    use SafeYiiElementHooks;
     use HasEnabledStatus;
     use HasElementPermissions;
     use HasWeeklySchedule;
 
-    public array|string|null $workingHours = null;
+    // Craft 6: Element no longer calls init(); parent::init() also fatals.
+    // Property hook normalizes JSON strings on hydrate (same as Booked).
+    public array $workingHours = [] {
+        set(array | string | null $value) {
+            $this->workingHours = $this->normalizeWorkingHours($value);
+        }
+    }
     public ?string $startDate = null;
     public ?string $endDate = null;
     /** Sort order from assignment (set during query, not persisted on element) */
@@ -36,7 +47,7 @@ class Schedule extends Element
     }
     public static function refHandle(): ?string
     {
-        return 'schedule';
+        return 'slotSchedule';
     }
     public static function hasTitles(): bool
     {
@@ -103,7 +114,7 @@ class Schedule extends Element
 
     protected function defineRules(): array
     {
-        return array_merge(parent::defineRules(), [
+        return array_merge($this->safeParentDefineRules(), [
             [['startDate', 'endDate'], 'date', 'format' => 'php:Y-m-d', 'skipOnEmpty' => true],
             [['workingHours'], 'safe'],
         ]);
@@ -136,12 +147,6 @@ class Schedule extends Element
     public function canDuplicate(User $user): bool
     {
         return true;
-    }
-
-    public function init(): void
-    {
-        parent::init();
-        $this->workingHours = $this->normalizeWorkingHours($this->workingHours);
     }
 
     protected function permissionKey(): string

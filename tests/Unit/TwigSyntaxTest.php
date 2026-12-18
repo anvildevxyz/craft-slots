@@ -3,6 +3,7 @@
 namespace anvildev\slots\tests\Unit;
 
 use anvildev\slots\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Twig\Environment;
 use Twig\Error\SyntaxError;
 use Twig\Loader\ArrayLoader;
@@ -70,9 +71,7 @@ class TwigSyntaxTest extends TestCase
         return $cases;
     }
 
-    /**
-     * @dataProvider templateProvider
-     */
+    #[DataProvider('templateProvider')]
     public function testTemplateParses(string $path, string $relative): void
     {
         $source = file_get_contents($path);

@@ -5,15 +5,20 @@ namespace anvildev\slots\elements;
 use anvildev\slots\elements\db\BlackoutDateQuery;
 use anvildev\slots\records\BlackoutDateRecord;
 use anvildev\slots\traits\HasElementPermissions;
+use anvildev\slots\traits\SafeYiiElementHooks;
+use anvildev\slots\validators\LegacyElementRules;
 use Craft;
 use craft\base\Element;
 use craft\elements\actions\Delete;
 use craft\elements\db\EagerLoadPlan;
 use craft\elements\User;
 use craft\helpers\Html;
+use CraftCms\RulesetValidation\Attributes\Ruleset;
 
+#[Ruleset(LegacyElementRules::class)]
 class BlackoutDate extends Element
 {
+    use SafeYiiElementHooks;
     use HasElementPermissions;
 
     public string $startDate = '';
@@ -37,7 +42,7 @@ class BlackoutDate extends Element
     }
     public static function refHandle(): ?string
     {
-        return 'blackoutDate';
+        return 'slotBlackoutDate';
     }
     public static function hasTitles(): bool
     {
@@ -180,7 +185,7 @@ class BlackoutDate extends Element
 
     protected function defineRules(): array
     {
-        return array_merge(parent::defineRules(), [
+        return array_merge($this->safeParentDefineRules(), [
             [['startDate', 'endDate'], 'required'],
             [['startDate', 'endDate'], 'date', 'format' => 'php:Y-m-d'],
             [['endDate'], 'validateEndDateAfterStart'],
@@ -332,8 +337,18 @@ class BlackoutDate extends Element
 
     /**
      * @inheritdoc
+     *
+     * $plan is untyped (parameters only ever widen validly, never narrow
+     * — contravariance). craft\elements\db\EagerLoadPlan is a Craft 6
+     * subclass of the real parameter type (CraftCms\Cms\Element\Data\
+     * EagerLoadPlan), not an alias for it, so typing $plan that way here
+     * was already narrower than the parent's own declared type — a
+     * fatal "must be compatible" at class-load time on Craft 6 (see
+     * Reservation::setEagerLoadedElements()'s matching comment for the
+     * same finding there) — and $plan is only ever passed through to
+     * parent::setEagerLoadedElements() below unchanged.
      */
-    public function setEagerLoadedElements(string $handle, array $elements, EagerLoadPlan $plan): void
+    public function setEagerLoadedElements(string $handle, array $elements, $plan): void
     {
         switch ($handle) {
             case 'locations':

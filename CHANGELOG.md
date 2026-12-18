@@ -5,7 +5,20 @@ All notable changes to Slots are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 1.1.1 - 2026-12-11
+## 2.0.0-beta.1 - 2026-12-18
+
+> [!IMPORTANT]
+> This is a beta for Craft CMS 6. It requires Craft 6.0.0-beta.1 or later and PHP 8.5. Use Slots 1.x on Craft 5.
+
+### Changed
+- Slots now requires Craft CMS 6 (`craftcms/cms` and `craftcms/yii2-adapter` `^6.0.0-beta.1`) and PHP 8.5.
+- The element reference handles now have a `slot` prefix: `slotService`, `slotEmployee`, `slotLocation`, `slotSchedule`, `slotBlackoutDate` and `slotReservation`. Craft 6 requires unique handles across all plugins, and Booked uses the same names. Update reference tags such as `{service:12}` to `{slotService:12}`.
+
+### Fixed
+- Services, bookings, locations, employees, schedules and blackout dates are validated again. Craft 6 does not run `defineRules()` or `beforeValidate()`, so invalid data saved without an error.
+- The four settings pages save again. The Save button sent an empty form on Craft 6.
+- Element queries filter, eager-load and hydrate correctly on Craft 6.
+- Fatal errors on Craft 6 from method signatures, `each()` batch queries and the MCP tool registration.
 
 ### Security
 - Fixed an SQL injection that needed no login. The booking hold (`slot/create-lock`) gave the `serviceId` request value to `Service::findOne()` without a cast. An array value then set element-query properties such as `where` and `orderBy`, which go into the SQL as raw SQL. All versions up to 1.1.0 are affected, and an update of Craft does not fix it. Every ID that a front-end action reads from the request must now be one positive integer, or the action refuses it ([#30](https://github.com/anvildevxyz/craft-slots/issues/30)).

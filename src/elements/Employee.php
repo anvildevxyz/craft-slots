@@ -6,6 +6,8 @@ use anvildev\slots\elements\db\EmployeeQuery;
 use anvildev\slots\elements\traits\HasWeeklySchedule;
 use anvildev\slots\records\EmployeeRecord;
 use anvildev\slots\traits\HasEnabledStatus;
+use anvildev\slots\traits\SafeYiiElementHooks;
+use anvildev\slots\validators\LegacyElementRules;
 use Craft;
 use craft\base\Element;
 use craft\elements\actions\Delete;
@@ -13,17 +15,31 @@ use craft\elements\actions\SetStatus;
 use craft\elements\db\EagerLoadPlan;
 use craft\elements\User;
 use craft\helpers\Html;
+use CraftCms\RulesetValidation\Attributes\Ruleset;
 
+#[Ruleset(LegacyElementRules::class)]
 class Employee extends Element
 {
+    use SafeYiiElementHooks;
     use HasEnabledStatus;
     use HasWeeklySchedule;
 
     public ?int $userId = null;
     public ?int $locationId = null;
     public ?string $email = null;
-    public array|string|null $workingHours = null;
-    public array|string|null $serviceIds = null;
+    // Craft 6: Element no longer calls init(); parent::init() also fatals.
+    public array $workingHours = [] {
+        set(array | string | null $value) {
+            $this->workingHours = $this->normalizeWorkingHours($value);
+        }
+    }
+    public array $serviceIds = [] {
+        set(array | string | null $value) {
+            $this->serviceIds = is_string($value)
+                ? (json_decode($value, true) ?? [])
+                : ($value ?? []);
+        }
+    }
 
     private ?User $_user = null;
     private ?Location $_location = null;
@@ -38,7 +54,7 @@ class Employee extends Element
     }
     public static function refHandle(): ?string
     {
-        return 'employee';
+        return 'slotEmployee';
     }
     public static function hasTitles(): bool
     {
@@ -113,7 +129,16 @@ class Employee extends Element
         return parent::eagerLoadingMap($sourceElements, $handle);
     }
 
-    public function setEagerLoadedElements(string $handle, array $elements, EagerLoadPlan $plan): void
+    // $plan is untyped (parameters only ever widen validly, never narrow
+    // — contravariance). craft\elements\db\EagerLoadPlan is a Craft 6
+    // subclass of the real parameter type (CraftCms\Cms\Element\Data\
+    // EagerLoadPlan), not an alias for it, so typing $plan that way here
+    // was already narrower than the parent's own declared type — a
+    // fatal "must be compatible" at class-load time on Craft 6 (see
+    // Reservation::setEagerLoadedElements()'s matching comment for the
+    // same finding there) — and $plan is only ever passed through to
+    // parent::setEagerLoadedElements() below unchanged.
+    public function setEagerLoadedElements(string $handle, array $elements, $plan): void
     {
         switch ($handle) {
             case 'user':
@@ -131,7 +156,7 @@ class Employee extends Element
 
     protected function defineRules(): array
     {
-        return array_merge(parent::defineRules(), [
+        return array_merge($this->safeParentDefineRules(), [
             [['userId', 'locationId'], 'integer'],
             [['email'], 'email', 'skipOnEmpty' => true],
             [['email'], 'string', 'max' => 255],
@@ -159,15 +184,6 @@ class Employee extends Element
     public function canDuplicate(User $user): bool
     {
         return true;
-    }
-
-    public function init(): void
-    {
-        parent::init();
-        $this->workingHours = $this->normalizeWorkingHours($this->workingHours);
-        $this->serviceIds = is_string($this->serviceIds)
-            ? (json_decode($this->serviceIds, true) ?? [])
-            : ($this->serviceIds ?? []);
     }
 
     public function canView(User $user): bool

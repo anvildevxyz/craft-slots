@@ -153,6 +153,6 @@ class ServiceTest extends TestCase
 
     public function testRefHandleReturnsService(): void
     {
-        $this->assertEquals('service', Service::refHandle());
+        $this->assertEquals('slotService', Service::refHandle());
     }
 }

@@ -6,6 +6,7 @@ use anvildev\slots\elements\BlackoutDate;
 use anvildev\slots\elements\Employee;
 use anvildev\slots\elements\Location;
 use anvildev\slots\elements\Service;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -14,9 +15,7 @@ use ReflectionMethod;
  */
 class SearchableAttributesTest extends TestCase
 {
-    /**
-     * @dataProvider elementProvider
-     */
+    #[DataProvider('elementProvider')]
     public function testDefineSearchableAttributes(string $elementClass, array $expected): void
     {
         $method = new ReflectionMethod($elementClass, 'defineSearchableAttributes');

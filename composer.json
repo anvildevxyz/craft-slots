@@ -2,7 +2,7 @@
     "name": "anvildev/craft-slots",
     "description": "Straightforward appointment booking for Craft CMS, with Stripe payments and no Commerce required",
     "type": "craft-plugin",
-    "version": "1.1.1",
+    "version": "2.0.0-beta.1",
     "keywords": [
         "craft",
         "cms",
@@ -27,16 +27,17 @@
         }
     ],
     "require": {
-        "php": "^8.2",
-        "craftcms/cms": "^5.0",
-        "stripe/stripe-php": "^13.0 || ^14.0 || ^15.0 || ^16.0 || ^17.0 || ^18.0 || ^19.0 || ^20.0 || ^21.0"
+        "php": "^8.5",
+        "craftcms/cms": "^6.0.0-beta.1",
+        "craftcms/yii2-adapter": "^6.0.0-beta.1",
+        "stripe/stripe-php": "^13.0 || ^14.0 || ^15.0 || ^16.0 || ^17.0 || ^18.0 || ^19.0 || ^20.0 || ^21.0 || ^22.0"
     },
     "require-dev": {
         "craftcms/phpstan": "dev-main",
-        "phpstan/phpstan": "^1.10.0",
+        "phpstan/phpstan": "^2.0",
         "craftcms/ecs": "dev-main",
-        "craftcms/rector": "dev-main",
-        "phpunit/phpunit": "^9.5",
+        "rector/rector": "^2.0",
+        "phpunit/phpunit": "^12.0",
         "mockery/mockery": "^1.5"
     },
     "autoload": {
@@ -50,7 +51,7 @@
         }
     },
     "scripts": {
-        "phpstan": "phpstan analyse --memory-limit=512M",
+        "phpstan": "phpstan analyse --memory-limit=1G",
         "ecs": "ecs check --fix",
         "ecs:check": "ecs check",
         "rector": "rector process --dry-run",
@@ -77,7 +78,7 @@
             "tbachert/spi": true
         },
         "platform": {
-            "php": "8.2.0"
+            "php": "8.5"
         }
     },
     "minimum-stability": "dev",

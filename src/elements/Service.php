@@ -9,6 +9,8 @@ use anvildev\slots\records\ServiceRecord;
 use anvildev\slots\traits\HasElementPermissions;
 use anvildev\slots\traits\HasEnabledStatus;
 use anvildev\slots\traits\HasPropagation;
+use anvildev\slots\traits\SafeYiiElementHooks;
+use anvildev\slots\validators\LegacyElementRules;
 use anvildev\slots\validators\RefundTiersValidator;
 use Craft;
 use craft\base\Element;
@@ -16,9 +18,12 @@ use craft\elements\actions\Delete;
 use craft\elements\actions\SetStatus;
 use craft\elements\User;
 use craft\helpers\Html;
+use CraftCms\RulesetValidation\Attributes\Ruleset;
 
+#[Ruleset(LegacyElementRules::class)]
 class Service extends Element
 {
+    use SafeYiiElementHooks;
     use HasEnabledStatus;
     use HasElementPermissions;
     use HasPropagation;
@@ -98,7 +103,7 @@ class Service extends Element
 
     public static function refHandle(): ?string
     {
-        return 'service';
+        return 'slotService';
     }
 
 
@@ -214,7 +219,7 @@ class Service extends Element
 
     protected function defineRules(): array
     {
-        return array_merge(parent::defineRules(), [
+        return array_merge($this->safeParentDefineRules(), [
             [['description'], 'string'],
             [['duration'], 'required'],
             [['duration'], 'integer', 'min' => 1],

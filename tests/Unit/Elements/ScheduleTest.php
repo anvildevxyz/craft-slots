@@ -183,6 +183,6 @@ class ScheduleTest extends TestCase
 
     public function testRefHandleReturnsSchedule(): void
     {
-        $this->assertEquals('schedule', Schedule::refHandle());
+        $this->assertEquals('slotSchedule', Schedule::refHandle());
     }
 }

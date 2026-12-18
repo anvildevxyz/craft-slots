@@ -39,20 +39,20 @@ interface ReservationQueryInterface
     public function withLocation(): static;
     public function withRelations(): static;
 
-    // Signatures match Yii QueryTrait (no return type declarations)
-    public function orderBy($columns);
-    public function limit($limit);
-    public function offset($offset);
-    public function one($db = null);
-    public function all($db = null);
-    public function sum($q, $db = null);
-    public function count($q = '*', $db = null);
-    public function exists($db = null);
-    public function each($batchSize = 100, $db = null);
-
-    /** @return int[] */
-    public function ids(?\yii\db\Connection $db = null): array;
-
-    public function where($condition, $params = []);
-    public function andWhere($condition, $params = []);
+    // orderBy/limit/offset/one/all/sum/count/exists/each/ids/where/
+    // andWhere are deliberately not declared here. They used to be,
+    // matching Yii QueryTrait's untyped signatures — but Craft 6's real
+    // ElementQuery rewrote every one of them with a completely
+    // different, typed, Laravel-query-builder-shaped signature
+    // (confirmed: e.g. all($columns = ['*']): array, not all($db =
+    // null); where($column, $operator = null, $value = null, $boolean
+    // = 'and'): static, not where($condition, $params = [])). An
+    // interface can't declare a signature incompatible with what
+    // implementing classes actually inherit from their real parent:
+    // "Declaration ... must be compatible" is a fatal at class-load
+    // time on Craft 6, not a runtime error, so there's no way to keep
+    // a Craft-5-only declaration here. Every implementing class
+    // (ReservationQuery, an ElementQuery subclass) still has all of
+    // these from its own base class on both platforms — this interface
+    // just stops redeclaring them.
 }

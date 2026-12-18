@@ -9,40 +9,36 @@ parameters:
         - src/translations/*
     tmpDir: .phpstan
     treatPhpDocTypesAsCertain: false
-    # The plugin's own vendor, not the host project's. Both contain a complete
-    # Craft, but only this one exists when the repo is checked out on its own —
-    # which is how CI runs it, and how anyone who clones the plugin runs it.
+    # Craft 6: the craftcms/phpstan config names Craft 5 paths, so the adapter paths are set here.
     bootstrapFiles:
         - vendor/autoload.php
-        - vendor/craftcms/cms/bootstrap/console.php
         - stubs/phpstan-bootstrap.php
+    scanFiles:
+        - vendor/craftcms/yii2-adapter/legacy/Craft.php
+        - vendor/yiisoft/yii2/Yii.php
+        - vendor/twig/twig/src/Extension/CoreExtension.php
+    stubFiles:
+        - vendor/craftcms/phpstan/stubs/BaseYii.stub
+        - vendor/craftcms/phpstan/stubs/console/Application.stub
+        - vendor/craftcms/phpstan/stubs/web/Application.stub
+    earlyTerminatingMethodCalls:
+        Craft:
+            - dd
+        yii\base\Application:
+            - end
+        yii\base\ErrorHandler:
+            - convertExceptionToError
     ignoreErrors:        # Common patterns for Craft CMS plugins
         - '#Cannot access offset .+ on mixed#'
         # Craft 5.12 MCP classes. Absent on the locked CMS, and class_exists-guarded.
-        - '#Mcp\\Schema\\ToolAnnotations#'
-        - '#Mcp\\Capability\\Attribute\\#'
         - '#craft\\mcp\\#'
         - '#Cannot cast mixed to#'
         # Controller return types - asJson() and renderTemplate() return craft\web\Response
         - '#Method .+ should return craft\\web\\Response but returns yii\\web\\Response#'
-        # ActiveRecord find()->one() returns array|ActiveRecord — we know the concrete type
-        - '#Cannot access property \$\w+ on array\|yii\\db\\ActiveRecord#'
-        # Element::afterPopulate() and afterFind() are protected methods PHPStan may not resolve
-        - '#Call to an undefined static method craft\\base\\Element::(afterPopulate|afterFind)\(\)#'
-        # eagerLoadingMap() reads the relation column off each source element by a
-        # variable property name, so PHPStan only sees ElementInterface
-        - '#Access to an undefined property craft\\base\\ElementInterface::\$(userId|locationId|employeeId|serviceId)#'
-        # ElementQuery::one() returns array|ElementInterface, but we access concrete element properties
-        - '#Cannot access property \$\w+ on array\|craft\\base\\ElementInterface#'
-        - '#Cannot call method \w+\(\) on array\|craft\\base\\ElementInterface#'
         # ReservationInterface property access — the Reservation element has public
         # properties, but PHPStan can't resolve @property on interfaces with
         # reportMagicProperties: true
         - '#Access to an undefined property anvildev\\slots\\contracts\\ReservationInterface::\$\w+#'
-        # ActiveRecord find()->all() returns array<array|ActiveRecord>, concrete type known
-        - '#should return array<anvildev\\slots\\records\\\w+> but returns array<array\|yii\\db\\ActiveRecord>#'
-        # BookingVariable::services() returns ServiceQuery
-        - '#Method .+BookingVariable::services\(\) should return .+ServiceQuery but returns craft\\elements\\db\\ElementQuery#'
         # yii2-redis is an optional dependency for MutexFactory
         - '#Instantiated class yii\\redis\\Mutex not found#'
         # Craft Commerce is not a dependency — the currency resolvers read its
@@ -50,8 +46,12 @@ parameters:
         # behind isPluginEnabled('commerce') and a try/catch.
         - '#Call to static method getInstance\(\) on an unknown class craft\\commerce\\Plugin#'
         - '#Method .+MutexFactory::createRedisMutex\(\) should return yii\\mutex\\Mutex but returns yii\\redis\\Mutex#'
-        # Condition rules call custom query methods via ElementQueryInterface (Craft CMS pattern)
-        - '#Call to an undefined method craft\\elements\\db\\ElementQueryInterface::\w+\(\)#'
+        # Stripe's array shape for PaymentIntentService::create() changes across
+        # the supported SDK range (v13 to v22), so the error exists on some versions only.
+        -
+            message: '#^Parameter \#1 \$params of method Stripe\\Service\\PaymentIntentService::create\(\) expects#'
+            path: src/gateways/StripeGateway.php
+            reportUnmatched: false
         # BaseNumberConditionRule::queryParamValue() not resolved by PHPStan
         - '#Call to an undefined method anvildev\\slots\\elements\\conditions\\Service\w+ConditionRule::queryParamValue\(\)#'
 
@@ -62,4 +62,4 @@ parameters:
     checkExplicitMixed: true
 
 includes:
-    - vendor/craftcms/phpstan/phpstan.neon
+    - phpstan-baseline.neon

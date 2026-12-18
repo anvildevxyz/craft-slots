@@ -2732,7 +2732,7 @@ function createPaymentStep(opts = {}) {
 }
 
 // src/web/js/ui/index.js
-var version = "1.1.1";
+var version = "2.0.0-beta.1";
 function registerDefaultSteps(renderer) {
   renderer.registerStep("service", serviceListStep);
   renderer.registerStep("location", locationStep);

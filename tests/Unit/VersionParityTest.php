@@ -3,6 +3,7 @@
 namespace anvildev\slots\tests\Unit;
 
 use anvildev\slots\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The plugin ships as one product, but says its version in four places:
@@ -39,9 +40,7 @@ class VersionParityTest extends TestCase
         );
     }
 
-    /**
-     * @dataProvider jsEntryPointProvider
-     */
+    #[DataProvider('jsEntryPointProvider')]
     public function testJsEntryPointMatchesComposer(string $relativePath): void
     {
         $source = file_get_contents(self::root() . '/' . $relativePath);

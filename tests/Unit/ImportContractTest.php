@@ -3,6 +3,7 @@
 namespace anvildev\slots\tests\Unit;
 
 use anvildev\slots\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Guards the Slots → Booked upgrade path from this side.
@@ -67,9 +68,7 @@ class ImportContractTest extends TestCase
         return file_get_contents($path);
     }
 
-    /**
-     * @dataProvider tableProvider
-     */
+    #[DataProvider('tableProvider')]
     public function testInstallStillDeclaresTheContractColumns(string $table, array $columns): void
     {
         $source = self::installSource();

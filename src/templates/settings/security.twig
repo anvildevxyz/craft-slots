@@ -13,7 +13,6 @@
 {% endblock %}
 
 {% block content %}
-	<form method="post" accept-charset="UTF-8" id="settings-form">
 		{{ csrfInput() }}
 		<input type="hidden" name="action" value="slots/cp/settings/save">
 		<input type="hidden" name="tab" value="security">
@@ -239,5 +238,4 @@
             name: 'settings[enableAuditLog]',
             on: settings.enableAuditLog
         }) }}
-	</form>
 {% endblock %}

@@ -12,6 +12,11 @@ use craft\helpers\Db;
  */
 class ServiceQuery extends ElementQuery
 {
+    // Craft 6 only — see ReservationQuery::elementQueryBeforeQuery()'s
+    // docblock for the full finding (beforePrepare(), which joined this
+    // table below, is never called at all on Craft 6).
+    protected string $table = 'slots_services';
+
     public ?int $duration = null;
     public ?float $price = null;
     public ?bool $enabled = null;
@@ -92,5 +97,56 @@ class ServiceQuery extends ElementQuery
         }
 
         return true;
+    }
+
+    /**
+     * Craft 6 equivalent of beforePrepare() — see ReservationQuery's own
+     * elementQueryBeforeQuery() docblock for the full finding. $query (a
+     * plain Illuminate\Database\Query\Builder) replaces $subQuery/$query
+     * throughout; whereParam() (Craft's own Builder macro) replaces
+     * Db::parseParam(); whereNotNull()/whereNull() replace an ['is not',
+     * ..., null]/[$col => null] condition. The junction-table IN-subquery
+     * is executed eagerly, same reasoning as BlackoutDateQuery's matching
+     * fix. $table above replaces the explicit joinElementTable() call
+     * entirely.
+     */
+    protected function elementQueryBeforeQuery(): void
+    {
+        parent::elementQueryBeforeQuery();
+
+        $t = 'slots_services';
+        $this->query->whereNotNull("$t.id");
+
+        $this->query->addSelect([
+            "$t.propagationMethod", "$t.description", "$t.duration", "$t.bufferBefore", "$t.bufferAfter",
+            "$t.price", "$t.allowCancellation", "$t.cancellationPolicyHours", "$t.allowRefund", "$t.refundTiers", "$t.minTimeBeforeBooking",
+            "$t.timeSlotLength", "$t.availabilitySchedule",
+            "$t.customerLimitEnabled", "$t.customerLimitCount",
+            "$t.customerLimitPeriod", "$t.customerLimitPeriodType",
+            "$t.taxCategoryId", "$t.deletedAt",
+        ]);
+
+        foreach (['duration', 'price'] as $param) {
+            if ($this->$param !== null) {
+                $this->query->whereParam("$t.$param", $this->$param);
+            }
+        }
+
+        if ($this->enabled !== null) {
+            $this->query->whereParam('elements.enabled', (int) $this->enabled);
+        }
+
+        if (!$this->withTrashed) {
+            $this->query->whereNull("$t.deletedAt");
+        }
+
+        if ($this->locationId !== null) {
+            $ids = (new \craft\db\Query())
+                ->select(['serviceId'])
+                ->from('{{%slots_service_locations}}')
+                ->where(['in', 'locationId', (array) $this->locationId])
+                ->column();
+            $this->query->whereIn('elements.id', $ids);
+        }
     }
 }

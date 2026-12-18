@@ -5,6 +5,7 @@ namespace anvildev\slots\tests\Unit\Queue;
 use anvildev\slots\queue\jobs\SendBookingEmailJob;
 use anvildev\slots\queue\jobs\SendRemindersJob;
 use anvildev\slots\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Structural checks on the queue jobs.
@@ -49,9 +50,8 @@ class QueueJobsStructureTest extends TestCase
      * The queue serialises a job to the database between push and run, so every
      * value execute() needs has to be a public property. A private one is simply
      * gone by the time the job runs.
-     *
-     * @dataProvider sendBookingEmailPropertyProvider
      */
+    #[DataProvider('sendBookingEmailPropertyProvider')]
     public function testSendBookingEmailJobCarriesItsPayload(string $property): void
     {
         $this->assertTrue(

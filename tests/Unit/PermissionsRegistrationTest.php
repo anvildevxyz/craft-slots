@@ -3,6 +3,7 @@
 namespace anvildev\slots\tests\Unit;
 
 use anvildev\slots\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Permissions Registration Test
@@ -26,9 +27,7 @@ class PermissionsRegistrationTest extends TestCase
     // Permission Registration
     // =========================================================================
 
-    /**
-     * @dataProvider registeredPermissionsProvider
-     */
+    #[DataProvider('registeredPermissionsProvider')]
     public function testPermissionIsRegisteredInSlotsPhp(string $permission): void
     {
         $this->assertStringContainsString(
@@ -70,9 +69,7 @@ class PermissionsRegistrationTest extends TestCase
     // Controller Permission Checks
     // =========================================================================
 
-    /**
-     * @dataProvider controllerPermissionProvider
-     */
+    #[DataProvider('controllerPermissionProvider')]
     public function testControllerUsesCorrectPermission(string $controllerFile, string $expectedPermission): void
     {
         $source = file_get_contents($this->srcDir . '/controllers/cp/' . $controllerFile);
@@ -95,9 +92,7 @@ class PermissionsRegistrationTest extends TestCase
     // Nav Item Permission Checks
     // =========================================================================
 
-    /**
-     * @dataProvider navPermissionProvider
-     */
+    #[DataProvider('navPermissionProvider')]
     public function testNavItemUsesCorrectPermission(string $navKey, string $expectedPermission): void
     {
         // Match data-driven navDefs: ['key', 'translationKey', 'url', 'permission', ...]
@@ -133,9 +128,7 @@ class PermissionsRegistrationTest extends TestCase
     // Translation Strings
     // =========================================================================
 
-    /**
-     * @dataProvider translationKeyProvider
-     */
+    #[DataProvider('translationKeyProvider')]
     public function testEnglishTranslationExists(string $key): void
     {
         $translations = require $this->srcDir . '/translations/en/slots.php';
@@ -147,9 +140,7 @@ class PermissionsRegistrationTest extends TestCase
         );
     }
 
-    /**
-     * @dataProvider translationKeyProvider
-     */
+    #[DataProvider('translationKeyProvider')]
     public function testGermanTranslationExists(string $key): void
     {
         $translations = require $this->srcDir . '/translations/de/slots.php';

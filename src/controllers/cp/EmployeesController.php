@@ -42,10 +42,12 @@ class EmployeesController extends Controller
             $employee->siteId = Craft::$app->request->getParam('siteId') ?: Craft::$app->getSites()->getCurrentSite()->id;
         }
 
+        // Craft 6: ElementQueryMixin::column() requires an argument (Booked #10);
+        // Yii null hashes through andWhere() corrupt SQL (Booked #10.2) — use whereNotNull.
         $assignedUserIds = array_values(array_filter(array_map('intval',
             Employee::find()->siteId('*')->status(null)
-                ->andWhere(['not', ['slots_employees.userId' => null]])
-                ->select(['slots_employees.userId'])->column()
+                ->whereNotNull('slots_employees.userId')
+                ->select(['slots_employees.userId'])->column(null)
         )));
 
 

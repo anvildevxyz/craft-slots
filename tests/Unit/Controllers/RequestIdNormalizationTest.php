@@ -4,6 +4,7 @@ namespace anvildev\slots\tests\Unit\Controllers;
 
 use anvildev\slots\controllers\traits\BookingHelpersTrait;
 use anvildev\slots\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClass;
 
 /**
@@ -31,9 +32,7 @@ class RequestIdNormalizationTest extends TestCase
         };
     }
 
-    /**
-     * @dataProvider rejectedIds
-     */
+    #[DataProvider('rejectedIds')]
     public function testNormalizeIdRejectsValuesThatAreNotOnePositiveInteger(mixed $value): void
     {
         $this->assertNull($this->helper->id($value));
@@ -59,9 +58,7 @@ class RequestIdNormalizationTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider acceptedIds
-     */
+    #[DataProvider('acceptedIds')]
     public function testNormalizeIdAcceptsPositiveIntegers(mixed $value, int $expected): void
     {
         $this->assertSame($expected, $this->helper->id($value));

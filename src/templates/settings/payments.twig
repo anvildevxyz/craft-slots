@@ -20,7 +20,6 @@
 ] %}
 
 {% block content %}
-    <form method="post" accept-charset="UTF-8" id="settings-form">
         {{ csrfInput() }}
         <input type="hidden" name="action" value="slots/cp/settings/save">
         <input type="hidden" name="tab" value="payments">
@@ -104,5 +103,4 @@
             max: 1440,
             size: 5,
         }) }}
-    </form>
 {% endblock %}

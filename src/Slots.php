@@ -19,6 +19,9 @@ use craft\services\Fields;
 use craft\services\UserPermissions;
 use craft\web\twig\variables\CraftVariable;
 use craft\web\View;
+use CraftCms\Cms\Mcp\CapabilityRegistry;
+use CraftCms\Cms\Mcp\Events\CollectingAdminInstructions as NativeCollectingAdminInstructions;
+use Illuminate\Support\Facades\Event as LaravelEvent;
 use yii\base\Event;
 
 /**
@@ -69,6 +72,7 @@ class Slots extends Plugin
         parent::init();
 
         Craft::setAlias('@slots', $this->getBasePath());
+        Craft::setAlias('@anvildev/slots', $this->getBasePath());
 
         $this->controllerNamespace = Craft::$app instanceof \craft\console\Application
             ? 'anvildev\\slots\\console\\controllers'
@@ -100,10 +104,19 @@ class Slots extends Plugin
         return Craft::t('slots', 'plugin.description');
     }
 
-    public static function getInstance(): ?self
-    {
-        return parent::getInstance();
-    }
+    // getInstance() is deliberately not overridden here. Craft 5's
+    // craft\base\Plugin::getInstance() returns ?static, so a narrowing
+    // override gained nothing there either — but on Craft 6,
+    // craft\base\Plugin::getInstance() (aliased from CraftCms\Cms\
+    // Plugin\...) returns a non-nullable CraftCms\Cms\Plugin\Contracts\
+    // PluginInterface, and PHP's covariance rules don't allow narrowing
+    // a non-nullable parent return type to a nullable child one — a
+    // fatal "Declaration ... must be compatible" at class-load time, not
+    // a runtime error, so there's no class_exists()-style guard for it.
+    // Every call site below (getPayments(), getPermission(), etc.) still
+    // resolves correctly at runtime regardless: PHP dispatches methods
+    // against the actual returned object, a real Slots instance either
+    // way, never against the declared return type.
 
     private function registerTemplateRoots(): void
     {
@@ -674,6 +687,27 @@ class Slots extends Plugin
      */
     private function registerCraftMcp(): void
     {
+        // Craft 6 replaced the whole registration mechanism, not just the
+        // namespace: craft\services\Mcp doesn't exist at all (class_exists()
+        // on it is false, not a fatal — it just means this guard needs
+        // checking first), and a plugin registers its tool types by calling
+        // register(...$types) on a container-resolved singleton instead of
+        // listening for an event. The admin-instructions hook kept the same
+        // shape but also switched mechanism: it's a real Laravel event now,
+        // dispatched through the global event() helper, not a Yii one.
+        if (class_exists(CapabilityRegistry::class)) {
+            app(CapabilityRegistry::class)->register(\anvildev\slots\mcp\CraftTools::class);
+
+            LaravelEvent::listen(
+                NativeCollectingAdminInstructions::class,
+                static function(NativeCollectingAdminInstructions $event): void {
+                    $event->instructions[] = 'Use the slots_* tools to list services, check one date’s availability, and read upcoming reservations. Customer contact details are not included. The only write is slots_cancel_reservation. There is no tool to create a booking or issue a refund.';
+                },
+            );
+
+            return;
+        }
+
         if (!class_exists(\craft\services\Mcp::class)) {
             return;
         }

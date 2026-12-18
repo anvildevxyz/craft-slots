@@ -1324,11 +1324,7 @@ class AvailabilityService extends Component
             $employeeQuery->serviceId($serviceId);
         }
         if ($locationId !== null) {
-            $employeeQuery->andWhere([
-                'or',
-                ['slots_employees.locationId' => $locationId],
-                ['slots_employees.locationId' => null],
-            ]);
+            $employeeQuery->matchingLocation($locationId);
         }
 
         $employees = $employeeQuery->all();
