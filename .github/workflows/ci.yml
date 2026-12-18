@@ -14,6 +14,11 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # Craft 6 is in beta, and Composer's security blocking refuses some of its
+  # dependencies. Remove this once Craft 6 is stable.
+  COMPOSER_NO_SECURITY_BLOCKING: 1
+
 jobs:
   php:
     name: PHP ${{ matrix.php }}
@@ -21,10 +26,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The floor and the ceiling of the supported range. 8.4 is included
-        # because it deprecates implicitly-nullable parameters, which is how the
-        # suite stopped running locally once — silently, at collection time.
-        php: ['8.2', '8.3', '8.4']
+        # Craft 6 requires PHP 8.5, so the floor and the ceiling are the same.
+        php: ['8.5']
 
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +72,7 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.5'
           extensions: dom, mbstring, intl, json, pdo
           coverage: none
           tools: composer:v2
